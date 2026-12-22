@@ -263,6 +263,10 @@ function escHTML(s) {
 function safeHref(url) {
   return /^https?:\/\//i.test(url) ? escHTML(url) : null;
 }
+// NotionにOneDrive/SharePointのリンクを貼ると表示名に拡張子（.aspx/.pdf等）が付くため、表示時だけ取り除く
+function stripFileExt(name) {
+  return String(name || '').replace(/\.(aspx|pdf|xlsx?|xlsm|docx?|pptx?|csv|txt|png|jpe?g)$/i, '');
+}
 let orgChartRows = [];
 function renderOrgChart(rows) {
   orgChartRows = rows;
@@ -274,7 +278,7 @@ function updateOrgChartSection() {
   el.innerHTML = `<div class="card" style="margin-top:16px">
     <div style="font-size:13px;color:var(--text3);margin-bottom:10px">組織構成図</div>
     <div style="display:flex;flex-wrap:wrap;gap:8px">
-      ${orgChartRows.map(r => { const href = safeHref(r['リンク']); return href ? `<a href="${href}" target="_blank" rel="noopener noreferrer" class="org-link">📄 ${escHTML(r['表示名'])}<span class="org-link-ext">↗</span></a>` : ''; }).join('')}
+      ${orgChartRows.map(r => { const href = safeHref(r['リンク']); return href ? `<a href="${href}" target="_blank" rel="noopener noreferrer" class="org-link">📄 ${escHTML(stripFileExt(r['表示名']))}<span class="org-link-ext">↗</span></a>` : ''; }).join('')}
     </div>
   </div>`;
 }
